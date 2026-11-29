@@ -71,6 +71,13 @@ intl_raw = (J('intl.json', {}) or {}).get('trades', []) + (J('eu-buys.json', {})
 prev = J('prev-triple-signal.json', {}) or {}            # last published file: carries the international ledger
 
 
+import re as _re_who
+def clean_who(t):
+    """29 Nov 2026 (MCM.MC): some registers send a sentence as the name ("D. X y D. Y son Consejeros del Emisor"); keep the names."""
+    t = _re_who.sub(r"\s+(?:son|es|siendo|are|is)\s+(?:los\s+|las\s+|el\s+|la\s+)?(?:consejer|administrador|director|miembr|apoderad|board|members?)\w*.*$", "", str(t or ""), flags=_re_who.I)
+    return _re_who.sub(r"\s+", " ", t).strip()
+
+
 def intl_norm(x):
     try:
         t = x['transaction']
@@ -79,7 +86,7 @@ def intl_norm(x):
         iss = x['security']['issuer']; rp = x['reporting_person']
         mic = iss.get('exchange_mic'); tk = (iss.get('ticker') or '').upper()
         qty = float(t['quantity']['amount'] or 0); px = float(t['price']['amount'] or 0); usd = float(t['gross_value_usd']['amount'] or 0)
-        who = rp.get('display_name') or rp.get('closely_affiliated_name')
+        who = clean_who(rp.get('display_name') or rp.get('closely_affiliated_name'))
         if not (tk and mic in SUF and who and qty >= 10 and px > 0 and usd > 0):
             return None   # drops unnamed / aggregated rows (e.g. qty 1 at a multi-million price)
         return {'id': x['id'], 'key': KEY_FIX.get(tk + SUF[mic], tk + SUF[mic]), 'issuer': iss.get('name'), 'person': who,
@@ -89,6 +96,8 @@ def intl_norm(x):
 
 
 ledger = {r['id']: r for r in prev.get('intlLedger', [])}
+for r in ledger.values():
+    r['person'] = clean_who(r.get('person'))
 for x in intl_raw:
     r = intl_norm(x)
     if r:

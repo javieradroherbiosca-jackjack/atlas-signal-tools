@@ -394,9 +394,17 @@ json.dump(needs, open('needs.json', 'w'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from triple_gate import gate, MIN_HEALTH, MIN_HEALTH_ALL, NET_SELL_DAYS
 _kept, gated, tier_counts = [], [], {}
+RESERVE = 6   # 1 Dec 2026: spare names for the Terminal, which re-checks prices every day and must never show under 12
+_reserve = []
 for _t, *_ in LADDER:
     if len(_kept) >= SHOW:
-        break   # 10 Nov 2026 (Javier): widen only while fewer than 12 pass; lower tiers are not used (nor gated)
+        # 10 Nov 2026 (Javier): widen only while fewer than 12 pass. Lower tiers are not shown; since 1 Dec 2026 the
+        # next one that has gated names is kept apart as a reserve the page uses only if today's prices drop names.
+        if len(_reserve) >= RESERVE:
+            break
+        _k, _ = gate([r for r in out if r['tier'] == _t], log=lambda *a, **k: None)
+        _reserve += _k
+        continue
     _k, _d = gate([r for r in out if r['tier'] == _t])
     _kept += _k; gated += _d; tier_counts[_t] = len(_k)
 out = _kept
@@ -406,6 +414,7 @@ if strict_n < SHOW:
     # Plan B (only when fewer than 12 pass the strict rules): all strict names, then only as many of the nearest
     # tiers as needed to reach 12, strongest first (Javier, 10 Nov 2026: "lo mínimo posible")
     out.sort(key=lambda r: (r['tier'], -r['funds'], -r['insiderUsd']))
+    _reserve = out[SHOW:] + _reserve
     out = out[:SHOW]
 out.sort(key=lambda r: (r['tier'] > 1, -r['funds'], -r['insiderUsd']))
 # Publish a multiple of 12 (fills 4, 3, 2 or 1 columns with no empty cells): keep the strongest.
@@ -414,13 +423,16 @@ if len(out) >= 12:
     drop = len(out) - len(out) // 12 * 12
     # (lowest tier first; within a tier, US before international names)
     for r in sorted(out, key=lambda r: (-r['tier'], r['market'] != 'US', r['funds'], r['insiderUsd']))[:drop]:
-        out.remove(r)
+        out.remove(r); _reserve.insert(0, r)
+_reserve.sort(key=lambda r: (r['tier'], -r['funds'], -r['insiderUsd']))
+_reserve = _reserve[:RESERVE]
 res = {
     'asOf': today.isoformat(),
     'rules': {'windowDays': WINDOW, 'minInsiderUsd': MIN_USD, 'minInsiderUsdIntl': MIN_USD_INTL, 'maxFromLowPct': MAX_FROM_LOW, 'maxRangePos': round(MAX_RANGE_POS, 4), 'minFunds': MIN_FUNDS, 'minBuybackPctMcap': MIN_BB_PCT, 'minJpyBuyback': MIN_JPY_BUYBACK, 'buybackGate': f'buyback-only needs Health {MIN_HEALTH}+ or 12m FCF >= 50% of the buyback', 'healthMin': MIN_HEALTH_ALL, 'insiderNetSellDays': NET_SELL_DAYS, 'smartMoneyNotLeaving': True, 'noFunds': True, 'insiderPriceInRange': True, 'ladder': [{'tier': t, 'smartMoney': sm, 'maxFromLowPct': m, 'maxRangePos': round(r, 4)} for t, sm, m, r in LADDER]},
     'tierCounts': tier_counts, 'planB': strict_n < SHOW, 'target': TARGET,
     'gated': gated,
     'total': len(out), 'passed': passed, 'show': SHOW, 'stocks': out,
+    'reserve': _reserve,   # not shown; the Terminal takes from here first when its daily price re-check leaves fewer than 12
     'intlLedger': sorted(ledger.values(), key=lambda r: r['date']),
     # only symbols some tracked fund holds (keeps the file small); a fund adding a name later re-enters it via new buys
     # state of eu_registers.py (cursors + stakes), so next week's run only fetches new notices

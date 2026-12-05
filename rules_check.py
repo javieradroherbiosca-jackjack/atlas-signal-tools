@@ -13,6 +13,10 @@ Checks the rules agreed with Javier against what is live, every day (run by the 
   R6  Spanish wording: Nerva Health labels stay in English ("Great Health", never "salud Great").
   R7  (14 Nov 2026, Ebro Foods case) No company worth $2bn+ without quality scores (Piotroski, Altman…): the backend
       retries them every night; anything left after that retry, or a retry that did not run, is reported.
+  R8  (5 Dec 2026, DexCom case: green "2 insider purchases" with 38 sales) Insider buying is never shown or used alone:
+      the live stock page weighs open-market buys against sales (12 months) before the green chip; no Triple Signal name
+      or Triple Signal pick has insiders who are net sellers in the last 90 days (in dollars, SEC Form 4); any other pick
+      of the day whose insiders are net sellers over 12 months is listed as a note.
 Exit 0 = all rules hold, 1 = a rule is broken (lines start with RULE), 2 = could not run.
 """
 import json, re, sys, datetime as dt, urllib.request
@@ -147,6 +151,41 @@ try:
                 notes.append(f"R7: still without quality scores after the retry (check the provider has their accounts): {names(miss)}")
     except Exception as e:
         notes.append(f'R7 not checked: {e}')
+    # R8 (own try)
+    try:
+        js = get('https://nervaglobalterminal.com/stock.js', raw=True)
+        if 'Insiders net sellers' not in js or re.search(r"filter\(t => /\^P-/\.test\(t\.transactionType \|\| ''\)\)\.length; if \(nb\)", js):
+            rule('R8', 'the stock page insider chip no longer weighs purchases against sales (green chip from purchases alone)')
+        def ins_net(t, days, dollars):
+            d = get(f'{API}/api/insider/company/{t}')
+            cut = (TODAY - dt.timedelta(days=days)).isoformat()
+            b = s_ = 0.0
+            for x in (d or {}).get('trades') or []:
+                if str(x.get('transactionDate') or '') < cut:
+                    continue
+                v = (x.get('securitiesTransacted') or 0) * (x.get('price') or 0) if dollars else 1
+                tt = str(x.get('transactionType') or '')
+                if tt.startswith('P-'):
+                    b += v
+                elif tt.startswith('S-'):
+                    s_ += v
+            return b, s_
+        us = lambda t: t and '.' not in t
+        tri = [x['ticker'] for x in ts.get('stocks', []) if us(x.get('ticker'))]
+        tp_ = ((today or {}).get('picks', {}).get('triple') or {}).get('t') if today else None
+        for t in sorted(set(tri + ([tp_] if us(tp_) else []))):
+            b, s_ = ins_net(t, 90, True)
+            if s_ > b:
+                rule('R8', f"{t} is in Triple Signal but its insiders are net sellers in 90 days (buys ${b:,.0f}, sales ${s_:,.0f})")
+        for cat, pk_ in ((today or {}).get('picks') or {}).items():
+            t = (pk_ or {}).get('t')
+            if cat == 'triple' or not us(t):
+                continue
+            b, s_ = ins_net(t, 365, False)
+            if s_ > b:
+                notes.append(f"R8: {cat} pick {t}: insiders net sellers in 12 months ({int(b)} buys, {int(s_)} sales) - the page shows it in red")
+    except Exception as e:
+        notes.append(f'R8 not checked: {e}')
 except Exception as e:
     print(f'could not run: {e}')
     sys.exit(2)

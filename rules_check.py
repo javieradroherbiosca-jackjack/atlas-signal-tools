@@ -181,9 +181,11 @@ try:
             t = (pk_ or {}).get('t')
             if cat == 'triple' or not us(t):
                 continue
-            b, s_ = ins_net(t, 365, False)
-            if s_ > b:
-                notes.append(f"R8: {cat} pick {t}: insiders net sellers in 12 months ({int(b)} buys, {int(s_)} sales) - the page shows it in red")
+            # 9 Dec 2026 (Javier, TTMI / Sacyr): small sales are normal; only big and recent net selling is a warning
+            b90, s90 = ins_net(t, 90, True)
+            mc = (((get(f'{API}/api/screener/lookup/{t}') or {}).get('data')) or {}).get('marketCap') or 0
+            if s90 - b90 >= max(1e6, mc * 1e-4):
+                notes.append(f"R8: {cat} pick {t}: insiders net sellers in 90 days (${s90 - b90:,.0f} net) - red on the page")
     except Exception as e:
         notes.append(f'R8 not checked: {e}')
 except Exception as e:

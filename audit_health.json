@@ -1,12 +1,18 @@
 {
- "checked_rows": 26230,
+ "checked_rows": 26232,
  "sample": 56,
- "errors": [],
+ "errors": [
+  {
+   "t": "GEF",
+   "check": "G",
+   "msg": "sales growth 2.0% on Atlas vs 11.3% in SEC filings (CY2025\u2192CY2026)"
+  }
+ ],
  "warnings": [
   {
-   "t": "BUSE",
+   "t": "HL",
    "check": "G",
-   "msg": "net margin 24.9% vs 29.2% at the SEC (small gap: one-offs or discontinued operations?)"
+   "msg": "net margin 24.1% vs 21.0% at the SEC (small gap: one-offs or discontinued operations?)"
   }
  ]
 }

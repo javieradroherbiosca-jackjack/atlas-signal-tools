@@ -1,18 +1,18 @@
 {
- "checked_rows": 26232,
- "sample": 56,
+ "checked_rows": 26235,
+ "sample": 54,
  "errors": [
   {
-   "t": "GEF",
+   "t": "BDX",
    "check": "G",
-   "msg": "sales growth 2.0% on Atlas vs 11.3% in SEC filings (CY2025\u2192CY2026)"
+   "msg": "sales growth -10.9% on Atlas vs 4.9% in SEC filings (CY2025\u2192CY2026)"
   }
  ],
  "warnings": [
   {
-   "t": "HL",
+   "t": "NUV",
    "check": "G",
-   "msg": "net margin 24.1% vs 21.0% at the SEC (small gap: one-offs or discontinued operations?)"
+   "msg": "SEC facts not readable: HTTP Error 404: Not Found"
   }
  ]
 }

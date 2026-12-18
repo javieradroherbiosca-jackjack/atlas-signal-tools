@@ -1,18 +1,6 @@
 {
- "checked_rows": 26235,
- "sample": 54,
- "errors": [
-  {
-   "t": "BDX",
-   "check": "G",
-   "msg": "sales growth -10.9% on Atlas vs 4.9% in SEC filings (CY2025\u2192CY2026)"
-  }
- ],
- "warnings": [
-  {
-   "t": "NUV",
-   "check": "G",
-   "msg": "SEC facts not readable: HTTP Error 404: Not Found"
-  }
- ]
+ "checked_rows": 26271,
+ "sample": 55,
+ "errors": [],
+ "warnings": []
 }

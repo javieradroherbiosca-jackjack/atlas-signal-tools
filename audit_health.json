@@ -1,6 +1,12 @@
 {
- "checked_rows": 26271,
- "sample": 55,
+ "checked_rows": 26284,
+ "sample": 56,
  "errors": [],
- "warnings": []
+ "warnings": [
+  {
+   "t": "RCUS",
+   "check": "G",
+   "msg": "net margin -445.0% vs -453.0% at the SEC (small gap: one-offs or discontinued operations?)"
+  }
+ ]
 }

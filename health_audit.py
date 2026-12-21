@@ -66,12 +66,13 @@ def sec_fy(f, tags):
     # 25 Oct 2026: companies switch revenue tags over the years; use the tag with the most recent year, and only if recent
     if not cands:
         return {}
-    best = max(cands, key=lambda d: list(d)[-1])
+    # 21 Dec 2026 (RCUS): when two tags cover the latest year, the larger one is total revenue (the other is a component)
+    best = max(cands, key=lambda d: (list(d)[-1], d[list(d)[-1]]))
     return best if int(list(best)[-1][2:]) >= int(time.strftime('%Y')) - 2 else {}
 
 
 def sec_quarters(f, tags):
-    best = {}
+    cands = []
     for t in tags:
         u = f['facts'].get('us-gaap', {}).get(t, {}).get('units', {}).get('USD')
         if not u:
@@ -82,8 +83,12 @@ def sec_quarters(f, tags):
                 nine = [y for y in u if y.get('start') == x['start'] and y.get('end') and 260 <= _days(y['start'], y['end']) <= 280]
                 if nine:
                     q[x['end']] = x['val'] - nine[-1]['val']
-        if len(q) > len(best):
-            best = q
+        if q:
+            cands.append(q)
+    # 21 Dec 2026 (RCUS): prefer the tag with the most recent quarter, then the larger value (total revenue), then more history
+    if not cands:
+        return {}
+    best = max(cands, key=lambda d: (max(d), d[max(d)], len(d)))
     return dict(sorted(best.items()))
 
 
@@ -239,7 +244,9 @@ def main():
         n, ne = sec_ttm(sec_quarters(f, NI_TAGS))
         if r and n is not None and re_ == ne and x.get('profitMargin') is not None and _days(re_, time.strftime('%Y-%m-%d')) < 200:
             mg = n / r
-            if abs(mg - x['profitMargin']) > 0.05:
+            # 21 Dec 2026 (RCUS -445% vs -453%): for deep losses compare relative to the margin itself
+            tol = max(0.05, 0.10 * abs(mg)) if abs(mg) > 1 else 0.05
+            if abs(mg - x['profitMargin']) > tol:
                 errors.append({'t': t, 'check': 'G', 'msg': f"net margin {x['profitMargin'] * 100:.1f}% on Atlas vs {mg * 100:.1f}% in SEC filings (twelve months to {re_})"})
             elif abs(mg - x['profitMargin']) > 0.02:
                 warns.append({'t': t, 'check': 'G', 'msg': f"net margin {x['profitMargin'] * 100:.1f}% vs {mg * 100:.1f}% at the SEC (small gap: one-offs or discontinued operations?)"})

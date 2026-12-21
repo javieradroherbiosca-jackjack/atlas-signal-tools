@@ -176,7 +176,19 @@ try:
         for t in sorted(set(tri + ([tp_] if us(tp_) else []))):
             b, s_ = ins_net(t, 90, True)
             if s_ > b:
-                rule('R8', f"{t} is in Triple Signal but its insiders are net sellers in 90 days (buys ${b:,.0f}, sales ${s_:,.0f})")
+                # 21 Dec 2026 (TTMI rule, Javier 9 Dec): sales made well above today's price came before the fall and are left as they are
+                px_ = next((x.get('price') for x in ts.get('stocks', []) if x.get('ticker') == t), None)
+                try:
+                    cut_ = (TODAY - dt.timedelta(days=90)).isoformat()
+                    rows_ = [x for x in ((get(f'{API}/api/insider/company/{t}') or {}).get('trades') or []) if str(x.get('transactionDate') or '') >= cut_ and str(x.get('transactionType') or '').startswith('S-')]
+                    q_ = sum((x.get('securitiesTransacted') or 0) for x in rows_)
+                    avg_ = sum((x.get('securitiesTransacted') or 0) * (x.get('price') or 0) for x in rows_) / q_ if q_ else None
+                except Exception:
+                    avg_ = None
+                if px_ and avg_ and avg_ >= 1.2 * px_:
+                    notes.append(f"R8: {t} in Triple Signal with insider sales of ${s_:,.0f} in 90 days, at {avg_:.2f} on average vs {px_:.2f} now: sales before the fall (TTMI rule), left as is")
+                else:
+                    rule('R8', f"{t} is in Triple Signal but its insiders are net sellers in 90 days (buys ${b:,.0f}, sales ${s_:,.0f})")
         for cat, pk_ in ((today or {}).get('picks') or {}).items():
             t = (pk_ or {}).get('t')
             if cat == 'triple' or not us(t):

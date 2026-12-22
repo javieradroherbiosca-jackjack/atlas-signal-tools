@@ -71,7 +71,7 @@ def sec_fy(f, tags):
     return best if int(list(best)[-1][2:]) >= int(time.strftime('%Y')) - 2 else {}
 
 
-def sec_quarters(f, tags):
+def sec_quarters(f, tags, prefer_large=False):
     cands = []
     for t in tags:
         u = f['facts'].get('us-gaap', {}).get(t, {}).get('units', {}).get('USD')
@@ -88,7 +88,8 @@ def sec_quarters(f, tags):
     # 21 Dec 2026 (RCUS): prefer the tag with the most recent quarter, then the larger value (total revenue), then more history
     if not cands:
         return {}
-    best = max(cands, key=lambda d: (max(d), d[max(d)], len(d)))
+    # 22 Dec 2026 (SPG): only for revenue; for net income the first tag (NetIncomeLoss, attributable to shareholders) wins
+    best = max(cands, key=lambda d: (max(d), d[max(d)], len(d))) if prefer_large else max(cands, key=lambda d: (max(d), -cands.index(d), len(d)))
     return dict(sorted(best.items()))
 
 
@@ -240,7 +241,7 @@ def main():
             g = rev[ks[1]] / rev[ks[0]] - 1
             if abs(g - x['revenueGrowth']) > 0.03:
                 errors.append({'t': t, 'check': 'G', 'msg': f"sales growth {x['revenueGrowth'] * 100:.1f}% on Atlas vs {g * 100:.1f}% in SEC filings ({ks[0]}→{ks[1]})"})
-        r, re_ = sec_ttm(sec_quarters(f, REV_TAGS))
+        r, re_ = sec_ttm(sec_quarters(f, REV_TAGS, prefer_large=True))
         n, ne = sec_ttm(sec_quarters(f, NI_TAGS))
         if r and n is not None and re_ == ne and x.get('profitMargin') is not None and _days(re_, time.strftime('%Y-%m-%d')) < 200:
             mg = n / r

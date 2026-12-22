@@ -41,7 +41,7 @@ def num(m, k):
 
 UA = {'User-Agent': 'Atlas Global Terminal data audit javier.adroher@atlasglobalterminal.com'}
 REV_TAGS = ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet', 'RevenueFromContractWithCustomerIncludingAssessedTax']
-NI_TAGS = ['NetIncomeLoss', 'ProfitLoss']
+NI_TAGS = ['NetIncomeLoss', 'NetIncomeLossAvailableToCommonStockholdersBasic', 'ProfitLoss']   # 22 Dec 2026: SPG reports only the last two; ProfitLoss includes minority interests
 
 
 def sec_json(url):

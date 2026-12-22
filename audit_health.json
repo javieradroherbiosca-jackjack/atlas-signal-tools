@@ -1,12 +1,6 @@
 {
  "checked_rows": 26286,
  "sample": 56,
- "errors": [
-  {
-   "t": "SPG",
-   "check": "G",
-   "msg": "net margin 63.1% on Atlas vs 73.4% in SEC filings (twelve months to 2026-09-30)"
-  }
- ],
+ "errors": [],
  "warnings": []
 }

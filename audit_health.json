@@ -1,22 +1,6 @@
 {
- "checked_rows": 26284,
- "sample": 55,
- "errors": [
-  {
-   "t": "CODI",
-   "check": "G",
-   "msg": "net margin -0.0% on Atlas vs -5.3% in SEC filings (twelve months to 2026-06-30)"
-  },
-  {
-   "t": "LEVI",
-   "check": "G",
-   "msg": "sales growth -1.2% on Atlas vs 4.1% in SEC filings (CY2024\u2192CY2025)"
-  },
-  {
-   "t": "RYN",
-   "check": "G",
-   "msg": "sales growth -61.6% on Atlas vs -51.0% in SEC filings (CY2024\u2192CY2025)"
-  }
- ],
+ "checked_rows": 26299,
+ "sample": 56,
+ "errors": [],
  "warnings": []
 }

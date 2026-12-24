@@ -185,7 +185,11 @@ try:
                     avg_ = sum((x.get('securitiesTransacted') or 0) * (x.get('price') or 0) for x in rows_) / q_ if q_ else None
                 except Exception:
                     avg_ = None
-                if px_ and avg_ and avg_ >= 1.2 * px_:
+                mc_ = next((x.get('marketCap') for x in ts.get('stocks', []) if x.get('ticker') == t), None)
+                if (s_ - b) < 1e6 or (mc_ and (s_ - b) < 1e-4 * mc_):
+                    # 24 Dec 2026 (FIVE, $0.9M): small sales are normal (Javier, 9 Dec); same threshold as the page's warning ($1M and 0.01% of market value)
+                    notes.append(f"R8: {t} in Triple Signal with small net insider sales (${s_ - b:,.0f} in 90 days), below the $1M / 0.01% threshold: not a signal")
+                elif px_ and avg_ and avg_ >= 1.2 * px_:
                     notes.append(f"R8: {t} in Triple Signal with insider sales of ${s_:,.0f} in 90 days, at {avg_:.2f} on average vs {px_:.2f} now: sales before the fall (TTMI rule), left as is")
                 else:
                     rule('R8', f"{t} is in Triple Signal but its insiders are net sellers in 90 days (buys ${b:,.0f}, sales ${s_:,.0f})")

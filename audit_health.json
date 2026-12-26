@@ -1,6 +1,12 @@
 {
- "checked_rows": 26299,
+ "checked_rows": 26297,
  "sample": 56,
  "errors": [],
- "warnings": []
+ "warnings": [
+  {
+   "t": "SDHY",
+   "check": "G",
+   "msg": "SEC facts not readable: HTTP Error 404: Not Found"
+  }
+ ]
 }

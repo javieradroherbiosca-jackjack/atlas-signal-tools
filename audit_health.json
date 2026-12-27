@@ -1,12 +1,17 @@
 {
- "checked_rows": 26297,
+ "checked_rows": 26299,
  "sample": 56,
- "errors": [],
- "warnings": [
+ "errors": [
   {
-   "t": "SDHY",
+   "t": "SCHW",
    "check": "G",
-   "msg": "SEC facts not readable: HTTP Error 404: Not Found"
+   "msg": "sales growth 6.4% on Atlas vs 22.0% in SEC filings (CY2024\u2192CY2025)"
+  },
+  {
+   "t": "SCHW",
+   "check": "G",
+   "msg": "net margin 34.2% on Atlas vs 39.3% in SEC filings (twelve months to 2026-09-30)"
   }
- ]
+ ],
+ "warnings": []
 }

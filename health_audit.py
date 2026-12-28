@@ -40,7 +40,7 @@ def num(m, k):
 
 
 UA = {'User-Agent': 'Atlas Global Terminal data audit javier.adroher@atlasglobalterminal.com'}
-REV_TAGS = ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet', 'RevenueFromContractWithCustomerIncludingAssessedTax']
+REV_TAGS = ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet', 'RevenueFromContractWithCustomerIncludingAssessedTax', 'OperatingLeaseLeaseIncome', 'RealEstateRevenueNet']   # 28 Dec 2026 (CPT): REITs report rent as lease income; the customer-contract tag is only a small part
 NI_TAGS = ['NetIncomeLoss', 'NetIncomeLossAvailableToCommonStockholdersBasic', 'ProfitLoss']   # 22 Dec 2026: SPG reports only the last two; ProfitLoss includes minority interests
 
 
@@ -245,6 +245,9 @@ def main():
         n, ne = sec_ttm(sec_quarters(f, NI_TAGS))
         if r and n is not None and re_ == ne and x.get('profitMargin') is not None and _days(re_, time.strftime('%Y-%m-%d')) < 200:
             mg = n / r
+            if abs(mg) > 2 and abs(x['profitMargin']) < 1:   # 28 Dec 2026 (CPT 7,484%): the SEC tag found is only a component of revenue
+                warns.append({'t': t, 'check': 'G', 'msg': f'SEC revenue tag looks partial (margin {mg * 100:.0f}%): not compared'})
+                continue
             # 21 Dec 2026 (RCUS -445% vs -453%): for deep losses compare relative to the margin itself
             tol = max(0.05, 0.10 * abs(mg)) if abs(mg) > 1 else 0.05
             if abs(mg - x['profitMargin']) > tol:

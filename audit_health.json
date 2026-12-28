@@ -1,17 +1,23 @@
 {
- "checked_rows": 26299,
- "sample": 56,
+ "checked_rows": 26296,
+ "sample": 55,
  "errors": [
   {
-   "t": "SCHW",
+   "t": "CPT",
    "check": "G",
-   "msg": "sales growth 6.4% on Atlas vs 22.0% in SEC filings (CY2024\u2192CY2025)"
+   "msg": "sales growth 1.9% on Atlas vs 81.7% in SEC filings (CY2024\u2192CY2025)"
   },
   {
-   "t": "SCHW",
+   "t": "CPT",
    "check": "G",
-   "msg": "net margin 34.2% on Atlas vs 39.3% in SEC filings (twelve months to 2026-09-30)"
+   "msg": "net margin 71.5% on Atlas vs 7484.5% in SEC filings (twelve months to 2026-09-30)"
   }
  ],
- "warnings": []
+ "warnings": [
+  {
+   "t": "ICE",
+   "check": "G",
+   "msg": "net margin 31.7% vs 29.6% at the SEC (small gap: one-offs or discontinued operations?)"
+  }
+ ]
 }

@@ -1,11 +1,11 @@
 {
- "checked_rows": 26302,
+ "checked_rows": 26301,
  "sample": 56,
  "errors": [
   {
-   "t": "RUN",
+   "t": "VNOM",
    "check": "G",
-   "msg": "net margin 3.9% on Atlas vs 14.0% in SEC filings (twelve months to 2026-09-30)"
+   "msg": "sales growth 56.6% on Atlas vs 62.0% in SEC filings (CY2024\u2192CY2025)"
   }
  ],
  "warnings": []

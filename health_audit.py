@@ -239,7 +239,7 @@ def main():
         ks = list(rev)[-2:]
         if len(ks) == 2 and rev[ks[0]] and x.get('revenueGrowth') is not None:
             g = rev[ks[1]] / rev[ks[0]] - 1
-            if abs(g - x['revenueGrowth']) > 0.03:
+            if abs(g - x['revenueGrowth']) > max(0.03, 0.05 * abs(g)):   # 31 Dec 2026 (UROY +1,554% vs +1,566%): relative tolerance for very large growth
                 errors.append({'t': t, 'check': 'G', 'msg': f"sales growth {x['revenueGrowth'] * 100:.1f}% on Atlas vs {g * 100:.1f}% in SEC filings ({ks[0]}→{ks[1]})"})
         r, re_ = sec_ttm(sec_quarters(f, REV_TAGS, prefer_large=True))
         n, ne = sec_ttm(sec_quarters(f, NI_TAGS))

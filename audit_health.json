@@ -1,11 +1,16 @@
 {
- "checked_rows": 26301,
+ "checked_rows": 26303,
  "sample": 56,
  "errors": [
   {
-   "t": "VNOM",
+   "t": "JACK",
    "check": "G",
-   "msg": "sales growth 56.6% on Atlas vs 62.0% in SEC filings (CY2024\u2192CY2025)"
+   "msg": "sales growth -23.9% on Atlas vs -3.4% in SEC filings (CY2025\u2192CY2026)"
+  },
+  {
+   "t": "UROY",
+   "check": "G",
+   "msg": "sales growth 1553.7% on Atlas vs 1566.0% in SEC filings (CY2024\u2192CY2025)"
   }
  ],
  "warnings": []

@@ -1,16 +1,21 @@
 {
- "checked_rows": 26303,
+ "checked_rows": 26302,
  "sample": 56,
  "errors": [
   {
-   "t": "JACK",
+   "t": "FHN",
    "check": "G",
-   "msg": "sales growth -23.9% on Atlas vs -3.4% in SEC filings (CY2025\u2192CY2026)"
+   "msg": "sales growth 1.0% on Atlas vs 7.2% in SEC filings (CY2024\u2192CY2025)"
   },
   {
-   "t": "UROY",
+   "t": "FHN",
    "check": "G",
-   "msg": "sales growth 1553.7% on Atlas vs 1566.0% in SEC filings (CY2024\u2192CY2025)"
+   "msg": "net margin 17.2% on Atlas vs 23.4% in SEC filings (twelve months to 2026-09-30)"
+  },
+  {
+   "t": "PLUS",
+   "check": "G",
+   "msg": "sales growth 18.1% on Atlas vs 22.1% in SEC filings (CY2024\u2192CY2025)"
   }
  ],
  "warnings": []
